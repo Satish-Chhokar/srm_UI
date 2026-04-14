@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Digit Classifier</title>
+
+<style>
+    body {
+        margin: 0;
+        font-family: 'Segoe UI', sans-serif;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        color: #333;
+    }
+
+    .card {
+        background: white;
+        padding: 30px;
+        border-radius: 20px;
+        width: 360px;
+        text-align: center;
+        box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+        animation: fadeIn 0.8s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+        from {opacity: 0; transform: translateY(20px);}
+        to {opacity: 1; transform: translateY(0);}
+    }
+
+    h1 {
+        margin-bottom: 10px;
+        color: #5a67d8;
+    }
+
+    p {
+        font-size: 14px;
+        color: #666;
+    }
+
+    input[type="file"] {
+        margin: 20px 0;
+    }
+
+    button {
+        background: #5a67d8;
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 10px;
+        font-size: 16px;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    button:hover {
+        background: #434190;
+    }
+
+    img {
+        margin-top: 15px;
+        max-width: 150px;
+        border-radius: 10px;
+        display: none;
+    }
+
+    .result {
+        margin-top: 20px;
+        font-size: 24px;
+        font-weight: bold;
+        color: #5a67d8;
+    }
+
+    .loader {
+        margin-top: 15px;
+        display: none;
+    }
+
+    .spinner {
+        border: 4px solid #eee;
+        border-top: 4px solid #5a67d8;
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        animation: spin 1s linear infinite;
+        margin: auto;
+    }
+
+    @keyframes spin {
+        100% { transform: rotate(360deg); }
+    }
+</style>
+</head>
+
+<body>
+
+<div class="card">
+    <h1>🤖 AI Digit Classifier</h1>
+    <p>Upload a handwritten digit (0–9)</p>
+
+    <input type="file" id="fileInput" accept="image/*">
+
+    <img id="preview">
+
+    <br>
+    <button onclick="predict()">Predict</button>
+
+    <div class="loader" id="loader">
+        <div class="spinner"></div>
+        <p>Analyzing...</p>
+    </div>
+
+    <div class="result" id="result"></div>
+</div>
+
+<script>
+const apiURL = "https://ourmodel-gy00.onreader.com/predict"; // 🔴 CHANGE THIS
+
+const fileInput = document.getElementById("fileInput");
+const preview = document.getElementById("preview");
+const loader = document.getElementById("loader");
+const result = document.getElementById("result");
+
+fileInput.addEventListener("change", function() {
+    const file = fileInput.files[0];
+    if (file) {
+        preview.src = URL.createObjectURL(file);
+        preview.style.display = "block";
+        result.innerText = "";
+    }
+});
+
+async function predict() {
+    const file = fileInput.files[0];
+
+    if (!file) {
+        alert("Please select an image first!");
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    loader.style.display = "block";
+    result.innerText = "";
+
+    try {
+        const response = await fetch(apiURL, {
+            method: "POST",
+            body: formData
+        });
+
+        const data = await response.json();
+
+        loader.style.display = "none";
+        result.innerText = "Prediction: " + data.predicted_digit;
+
+    } catch (error) {
+        loader.style.display = "none";
+        result.innerText = "⚠️ Error connecting to server";
+    }
+}
+</script>
+
+</body>
+</html>
